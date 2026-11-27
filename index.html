@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRADELab · Práctica guiada de certeza de la evidencia</title>
+<style>
+:root{color-scheme:light;--ink:#1d1b33;--muted:#5b5875;--line:#d9d6ea;--page:#f4f3fa;--card:#fff;--deep:#1f2f5c;--accent:#2f5bb7;--accent-l:#e6edfb;--amber:#c98613;--amber-l:#fff4dc;--ok:#1d8a55;--ok-l:#e3f5ec;--bad:#c23a32;--bad-l:#fbe7e5;--shadow:0 2px 10px rgba(30,25,80,.08)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+header.top{position:sticky;top:0;z-index:20;background:var(--deep);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center}
+.brand .dot{width:28px;height:28px;border-radius:8px;background:var(--amber);display:grid;place-items:center;font-size:15px}
+.who{flex:1;min-width:140px;font-size:14px;opacity:.9}
+.hbtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
+.clock{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px;font-size:14px}
+.progress{height:6px;background:rgba(255,255,255,.18);width:100%;border-radius:4px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--amber);width:0;transition:width .4s}
+main{max-width:1160px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 6px;color:var(--deep);line-height:1.15}
+h2{font-size:1.3rem;margin:0 0 10px;color:var(--deep)}h3{font-size:1.05rem;margin:0 0 8px;color:var(--deep)}
+.muted{color:var(--muted)}.small{font-size:.88rem}
+.btn{border:none;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--accent);color:#fff;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.big{padding:14px 24px;font-size:1.05rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.field{display:block;margin-bottom:12px}.field>span{display:block;font-weight:650;font-size:.93rem;margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%;border:1.5px solid #b9b5d6;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+.field textarea{resize:vertical;line-height:1.5}
+.field.invalid input,.field.invalid textarea,.field.invalid select{border-color:var(--bad);background:#fffafa}
+.err{color:var(--bad);font-weight:650;font-size:.88rem;margin:4px 0 0}.err:empty{display:none}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:700;background:var(--accent-l);color:var(--accent)}
+.pill.ok{background:var(--ok-l);color:var(--ok)}.pill.warn{background:var(--amber-l);color:#8a5a00}
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.st{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.st.done{border-color:var(--ok);background:var(--ok-l)}.st.next{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-l)}
+.st .ic{font-size:28px}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.case{position:sticky;top:76px}@media(max-width:900px){.case{position:static}}
+.scene{background:var(--amber-l);border:1px solid #ecc97a;border-radius:12px;padding:12px;font-size:.95rem;margin:8px 0}
+.checklist{list-style:none;margin:10px 0 0;padding:0;font-size:.86rem}
+.checklist li{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.checklist li .m{width:18px;flex:none;text-align:center}
+.checklist li.cur{color:var(--ink);font-weight:700}.checklist li.ok{color:var(--ok)}.checklist li.rt{color:#8a5a00}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 12px}.bar>i{display:block;height:100%;background:var(--accent)}
+.prompt{font-size:1.12rem;font-weight:700;margin:6px 0 12px}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--accent)}.opt.right{border-color:var(--ok);background:var(--ok-l)}.opt.wrong{border-color:var(--bad);background:var(--bad-l);opacity:.9}.opt.sel{border-color:var(--accent);background:var(--accent-l)}
+.opt:disabled{cursor:default}
+.cls{display:grid;gap:10px}
+.cls .item{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.cls .item.ok{border-color:var(--ok);background:var(--ok-l)}
+.cls .cats{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cls .cats button{border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:5px 12px;font-weight:650;cursor:pointer;font-size:.9rem}
+.cls .cats button.wrong{border-color:var(--bad);color:var(--bad);background:var(--bad-l)}
+.cls .cats button.right{border-color:var(--ok);background:var(--ok);color:#fff}
+.cls .why{font-size:.86rem;color:var(--ok);margin-top:6px}
+.feedback{margin-top:14px;border-radius:12px;padding:12px 14px;display:none}
+.feedback.ok{display:block;background:var(--ok-l);border:1.5px solid var(--ok)}.feedback.bad{display:block;background:var(--bad-l);border:1.5px solid var(--bad)}.feedback.info{display:block;background:var(--amber-l);border:1.5px solid #e1b350}
+.feedback .ft{display:block;font-weight:800;margin-bottom:3px}
+.next-row{margin-top:14px;display:flex;justify-content:flex-end;gap:10px}
+.tips{list-style:none;padding:0;margin:8px 0 0;font-size:.9rem}
+.tips li{padding:3px 0}.tips li.ok{color:var(--ok)}.tips li.no{color:#8a5a00}
+.counter{font-size:.82rem;color:var(--muted);text-align:right}
+.overlay{position:fixed;inset:0;background:rgba(20,16,50,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.on{display:flex}.overlay .card{max-width:780px;width:100%;max-height:90vh;overflow:auto}
+.code dl{margin:0}.code dt{font-weight:800;color:var(--accent);margin-top:10px}.code dd{margin:2px 0 0}
+table.sum{width:100%;border-collapse:collapse;font-size:.93rem}
+table.sum th{text-align:left;color:var(--accent);border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);padding:7px 6px}
+table.sum td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
+.video-box{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.video-box video{width:100%;height:100%}
+.pt{width:100%;border-collapse:collapse;font-size:.92rem}.pt th{text-align:left;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);padding:6px;color:var(--accent)}.pt td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+.yn{display:flex;gap:6px}.yn button{border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:3px 12px;font-weight:700;cursor:pointer}.yn button.on{background:var(--accent);color:#fff}
+tr.agree td{background:var(--ok-l)}tr.dis td{background:var(--amber-l)}
+.picog{display:grid;gap:10px}.picog label{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}.picog .L{width:40px;height:40px;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:1.2rem}
+.picog select{width:100%;border:1.5px solid #b9b5d6;border-radius:10px;padding:9px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.chip{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;text-align:left;font-size:.9rem}.chip small{display:block;color:var(--muted);font-size:.75rem}.chip.on{border-color:var(--accent);background:var(--accent-l)}
+.query{font-family:ui-monospace,Consolas,monospace;background:#0f2730;color:#d9f6fa;border-radius:10px;padding:10px 12px;font-size:.88rem;word-break:break-word;margin:8px 0}
+.art{border-left:4px solid var(--accent);background:var(--accent-l);border-radius:8px;padding:10px 12px;margin:8px 0}
+.clock.late{background:var(--amber);color:#1d1b33}
+.gt select{border:1.5px solid #b9b5d6;border-radius:8px;padding:6px;background:#fff}.lvl{font-size:1.3rem;font-weight:800;color:var(--accent)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;display:none;max-width:92vw}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot">⚖</span>GRADELab</div>
+  <div class="who" id="who">Fisioterapia Basada en Evidencia</div>
+  <button class="hbtn" id="codeBtn" type="button">📖 Guía GRADE</button>
+  <span class="clock" id="clock" hidden></span>
+  <div class="progress" id="prog" hidden><i></i></div>
+</header>
+<main id="app"></main>
+<div class="overlay" id="ov"><div class="card" id="ovc"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+// ═════════ GRADELab · contenido (artículos de los exámenes 1 y 2 del aplicativo GRADE)
+const PEDRO_ITEMS = [
+  ["Criterios de elegibilidad especificados", "No suma al total."], ["Asignación aleatoria", ""], ["Asignación oculta", "Quien incluye no puede prever el grupo."],
+  ["Grupos similares al inicio", ""], ["Cegamiento de los sujetos", ""], ["Cegamiento de los terapeutas", ""], ["Cegamiento de los evaluadores", "De al menos un resultado clave."],
+  ["Seguimiento adecuado (> 85 %)", ""], ["Análisis por intención de tratar", ""], ["Comparación entre grupos", ""], ["Medidas puntuales y de variabilidad", ""],
+];
+const DOMAINS = ["Riesgo de sesgo", "Inconsistencia", "Evidencia indirecta", "Imprecisión", "Sesgo de publicación"];
+const JUD = ["No serio", "Serio (−1)", "Muy serio (−2)"];
+const LEVELS = ["Muy baja ⊕◯◯◯", "Baja ⊕⊕◯◯", "Moderada ⊕⊕⊕◯", "Alta ⊕⊕⊕⊕"];
+const ART = [
+  {
+    id: "a1", short: "Escortell Mayor et al. (2008)", tema: "Cervicalgia mecánica: terapia manual frente a TENS", icon: "🦴",
+    title: "Ensayo clínico aleatorizado en pacientes con cervicalgia mecánica en atención primaria: terapia manual frente a electroestimulación nerviosa transcutánea",
+    ref: "Atención Primaria, 2008; 40(7): 337–343", pmc: "PMC7659826", doi: "10.1157/13124126",
+    resumen: "ECA con grupos paralelos, asignación aleatoria y evaluación ciega de la variable respuesta, en 13 unidades de fisioterapia de atención primaria (UFAP) de 4 áreas de salud de Madrid. 90 pacientes con cervicalgia mecánica subaguda o crónica: 47 a terapia manual (TM) y 43 a TENS; 3 pérdidas tras la intervención. Variable principal: intensidad del dolor (EVA, media de dolor presente, promedio y peor dolor de las últimas 2 semanas). Reducción del dolor: TM 22,87 mm (IC 95 %: 17,11 a 28,64); TENS 21,83 mm (IC 95 %: 13,71 a 29,95). Diferencia entre grupos: 1,04 mm (IC 95 %: −8,66 a 10,75).",
+    apa: "Escortell Mayor, E., Lebrijo Pérez, G., Pérez Martín, Y., Asúnsolo del Barco, Á., Riesgo Fuertes, R., & Saa Requejo, C. (2008). Ensayo clínico aleatorizado en pacientes con cervicalgia mecánica en atención primaria: Terapia manual frente a electroestimulación nerviosa transcutánea. Atención Primaria, 40(7), 337–343. https://doi.org/10.1157/13124126",
+    pedro: [1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1], score: 7,
+    outcome: "Intensidad del dolor (EVA, mm) al final del tratamiento", comparison: "Terapia manual vs TENS",
+    grade: { start: 3, keys: [1, 0, 0, 1, 0], why: [
+      "Serio: la asignación no fue oculta (PEDro) y ni pacientes ni fisioterapeutas estaban cegados; el dolor es un resultado autorreportado, sensible a las expectativas.",
+      "No serio: es un solo estudio, por lo que no hay heterogeneidad que evaluar; no se baja la certeza por este dominio.",
+      "No serio: población, intervenciones y desenlace corresponden a la pregunta clínica (cervicalgia mecánica en atención primaria).",
+      "Serio: un solo ECA pequeño (90 pacientes) y un IC 95 % de −8,66 a 10,75 mm que incluye diferencias potencialmente importantes a favor de cualquiera de las dos terapias.",
+      "No detectado: con un único estudio no puede evaluarse formalmente; no se baja."] },
+    sof: { efecto: "DM 1,04 mm a favor de TM (IC 95 %: −8,66 a 10,75)", participantes: "90 (1 ECA)",
+      frase: { opts: [["La terapia manual y el TENS podrían tener un efecto similar sobre el dolor cervical (certeza baja).", 1], ["La terapia manual es superior al TENS para reducir el dolor cervical.", 0], ["El TENS reduce el dolor más que la terapia manual (certeza alta).", 0], ["Ninguna de las dos terapias reduce el dolor.", 0]], fb: "Con certeza baja se usa «podría»; la diferencia entre grupos es pequeña y su IC cruza el cero." } },
+  },
+  {
+    id: "a2", short: "Suero-Domínguez et al. (2023)", tema: "Fisioterapia precoz en pacientes hospitalizados por COVID-19", icon: "🫁",
+    title: "Ensayo clínico aleatorizado en pacientes COVID-19 sobre el efecto de la fisioterapia precoz en su acondicionamiento físico",
+    ref: "Fisioterapia, 2023; 45(6): 306–317", pmc: "PMC10063570", doi: "10.1016/j.ft.2023.03.126",
+    resumen: "ECA de dos brazos en unidades de hospitalización y de cuidados respiratorios intermedios (UCRI). Grupo experimental: 64 pacientes con un programa de fisioterapia precoz tras 48–72 h de ingreso y educación para la salud; grupo control: 62 con el tratamiento habitual del centro. Evaluaciones al ingreso, al alta y a los 2 meses (mMRC, oxigenoterapia, MRC-SS, 30s-STST, fuerza de prensión, Tinetti, FRAIL-España, PCFS). Al alta: riesgo de caída 72,9 % vs 95,8 %; debilidad muscular (MRC-SS) 2,1 % vs 14,6 %. A los 2 meses: fragilidad 5,0 % vs 14,5 %; limitaciones post-COVID 86,5 % vs 96,4 %. Menos días de ingreso y de oxigenoterapia en el grupo experimental. Registro: ClinicalTrials.gov NCT05032885.",
+    apa: "Suero-Domínguez, M., González-Vallejo, B., Esteban-Hernández, R., Nogueira-López, M., Montejo-García, A. I., Muñoz-Bermejo, M. E., Kindelan-Alonso, B., Thuissard-Vasallo, I. J., Andreu-Vázquez, C., & Arias-Rivera, S. (2023). Ensayo clínico aleatorizado en pacientes COVID-19 sobre el efecto de la fisioterapia precoz en su acondicionamiento físico. Fisioterapia, 45(6), 306–317. https://doi.org/10.1016/j.ft.2023.03.126",
+    pedro: [1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1], score: 6,
+    outcome: "Debilidad muscular al alta (MRC-SS ≤ 48)", comparison: "Fisioterapia precoz vs tratamiento habitual",
+    grade: { start: 3, keys: [1, 0, 0, 1, 0], why: [
+      "Serio: evaluadores no cegados, sin análisis por intención de tratar (PEDro 6/10) y participantes y terapeutas no cegados.",
+      "No serio: un solo estudio; no hay heterogeneidad que evaluar.",
+      "No serio: la población hospitalizada por COVID-19 y la intervención responden directamente a la pregunta.",
+      "Serio: un solo ECA con 126 pacientes y pocos eventos de debilidad muscular; el efecto absoluto es grande pero poco preciso.",
+      "No detectado: con un único estudio no puede evaluarse formalmente."] },
+    sof: { efecto: "146 vs 21 por 1000 (125 menos por 1000)", participantes: "126 (1 ECA)",
+      frase: { opts: [["La fisioterapia precoz podría reducir la debilidad muscular al alta (certeza baja).", 1], ["La fisioterapia precoz reduce la debilidad muscular al alta (certeza alta).", 0], ["La fisioterapia precoz no modifica la debilidad muscular.", 0], ["Es incierto si la fisioterapia precoz tiene algún efecto (certeza muy baja).", 0]], fb: "Con certeza baja se usa «podría reducir»; la afirmación categórica se reserva para la certeza alta." } },
+  },
+];
+const opt = (t, ok, fb) => ({ t, ok: !!ok, fb });
+function buildStations() {
+  const [A, B] = ART;
+  return [
+    { id: "fund", icon: "📘", title: "Fundamentos de GRADE", min: 10, steps: [
+      { type: "choice", check: "Reconoce qué califica GRADE", prompt: "¿Qué califica GRADE?",
+        opts: [opt("La certeza del conjunto de la evidencia para cada desenlace importante", 1, "Correcto: GRADE califica la certeza por desenlace, integrando todos los estudios, y luego la fuerza de la recomendación."), opt("La calidad metodológica de cada artículo por separado", 0, "Eso lo hacen herramientas como PEDro o RoB 2; GRADE integra ese juicio en el dominio «riesgo de sesgo»."), opt("El factor de impacto de la revista", 0, "El prestigio de la revista no forma parte de GRADE.")] },
+      { type: "choice", check: "Identifica el punto de partida según el diseño", prompt: "En GRADE, ¿con qué certeza parte la evidencia que proviene de ensayos clínicos aleatorizados?",
+        opts: [opt("Alta, y puede bajar según cinco dominios", 1, "Correcto: los ECA parten en alta; los estudios observacionales parten en baja y pueden subir."), opt("Moderada, porque ningún estudio es perfecto", 0, "Los ECA parten en alta; la certeza baja solo si hay problemas en algún dominio."), opt("Baja, hasta que se confirme con un metaanálisis", 0, "Baja es el punto de partida de los estudios observacionales.")] },
+      { type: "classify", check: "Distingue los factores que bajan y suben la certeza", prompt: "Clasifica cada factor según disminuya o pueda aumentar la certeza.", cats: ["Disminuye", "Puede aumentar"],
+        items: [["Riesgo de sesgo", 0, "Dominio que baja la certeza."], ["Inconsistencia entre estudios", 0, "Dominio que baja la certeza."], ["Evidencia indirecta", 0, "Dominio que baja la certeza."], ["Imprecisión", 0, "Dominio que baja la certeza."], ["Sesgo de publicación", 0, "Dominio que baja la certeza."], ["Gran magnitud del efecto", 1, "Puede subir la certeza de estudios observacionales."], ["Gradiente dosis-respuesta", 1, "Puede subir la certeza de estudios observacionales."], ["Confusores que reducirían el efecto observado", 1, "Puede subir la certeza de estudios observacionales."]] },
+      { type: "classify", check: "Usa el lenguaje GRADE según la certeza", prompt: "¿Qué nivel de certeza corresponde a cada forma de comunicar un resultado?", cats: ["Alta", "Moderada", "Baja", "Muy baja"],
+        items: [["«La intervención reduce el dolor»", 0, "Certeza alta: afirmación directa."], ["«La intervención probablemente reduce el dolor»", 1, "Certeza moderada: «probablemente»."], ["«La intervención podría reducir el dolor»", 2, "Certeza baja: «podría»."], ["«Es incierto si la intervención reduce el dolor»", 3, "Certeza muy baja: «es incierto»."]] },
+      { type: "choice", check: "Distingue recomendación fuerte y condicional", prompt: "Una recomendación condicional (débil) a favor significa que…",
+        opts: [opt("La mayoría de las personas querría la intervención, pero muchas no; se decide con el paciente según sus valores y su contexto", 1, "Correcto: la recomendación condicional exige una decisión compartida."), opt("La intervención no debe usarse", 0, "Eso sería una recomendación en contra."), opt("La intervención es obligatoria para todos los pacientes", 0, "Eso se acerca a una recomendación fuerte a favor.")] },
+      { type: "write", key: "r_fund", check: "Explica la diferencia entre certeza y fuerza de recomendación", min: 150, rows: 4, prompt: "Con tus palabras: ¿en qué se diferencia la <b>certeza de la evidencia</b> de la <b>fuerza de la recomendación</b>? Usa un ejemplo de fisioterapia.",
+        tips: [[/certeza|confianza/i, "Menciona la certeza."], [/fuerte|condicional|d[ée]bil/i, "Menciona la fuerza de la recomendación."], [/valor|preferenc|costo|recurs|balance|beneficio/i, "Incluye otro factor además de la certeza (valores, recursos, balance)."]] },
+    ] },
+    { id: "a1", icon: A.icon, title: "Artículo 1 · Lectura crítica (cervicalgia)", min: 12, art: 0, steps: [
+      { type: "choice", check: "Identifica la población del estudio", prompt: "¿Cuál fue la población específica incluida en este ensayo?",
+        opts: [opt("Pacientes con cervicalgia mecánica subaguda o crónica atendidos en atención primaria", 1, "Correcto."), opt("Pacientes mayores de 60 años con cervicalgia aguda de cualquier origen", 0, "El estudio incluyó cervicalgia mecánica subaguda o crónica."), opt("Pacientes con cervicalgia traumática con compromiso neurológico", 0, "Se excluyó el compromiso neurológico.")] },
+      { type: "choice", check: "Reconoce el tamaño muestral y la asignación", prompt: "¿Cuál fue el tamaño muestral al inicio y su distribución?",
+        opts: [opt("90 pacientes (47 TM y 43 TENS)", 1, "Correcto; se produjeron 3 pérdidas tras la intervención."), opt("87 pacientes (45 TM y 42 TENS)", 0, "87 es el número tras las 3 pérdidas, no el inicial."), opt("100 pacientes (50 y 50)", 0, "Revisa el resumen.")] },
+      { type: "choice", check: "Identifica la variable principal y su instrumento", prompt: "¿Cuál fue la variable de resultado principal y cómo se midió?",
+        opts: [opt("Intensidad del dolor con la EVA, promediando dolor presente, promedio y peor dolor de las últimas 2 semanas", 1, "Correcto: tres momentos de la EVA, expresados en mm."), opt("Rango de movimiento cervical con goniómetro", 0, "No fue la variable principal."), opt("Calidad de vida con el SF-36", 0, "No fue la variable principal.")] },
+      { type: "choice", check: "Interpreta el IC de la comparación entre grupos", prompt: "La diferencia de medias entre TM y TENS fue 1,04 mm (IC 95 %: −8,66 a 10,75). ¿Qué concluyes?",
+        opts: [opt("No hay diferencia estadísticamente significativa: el IC incluye el cero", 1, "Correcto: y como el IC es amplio, no se puede descartar una diferencia relevante a favor de cualquiera (esto importará para la imprecisión en GRADE)."), opt("La terapia manual es superior al TENS", 0, "La diferencia es mínima y el IC cruza el cero."), opt("Ambas terapias son equivalentes, demostrado con certeza", 0, "Un IC que cruza el cero no demuestra equivalencia; el estudio no fue diseñado para ello.")] },
+      { type: "choice", check: "Interpreta un IC intragrupo", prompt: "La reducción del dolor en el grupo TENS fue 21,83 mm (IC 95 %: 13,71 a 29,95). ¿Qué afirmación es correcta?",
+        opts: [opt("Es estadísticamente significativa (el IC no incluye el cero); su relevancia clínica se juzga comparándola con la diferencia mínima clínicamente importante", 1, "Correcto: significación estadística y relevancia clínica son cosas distintas. Además, un cambio intragrupo no separa el efecto del tratamiento de la evolución natural."), opt("No es significativa porque el IC es amplio", 0, "La amplitud no determina la significación; lo hace incluir o no el cero."), opt("Demuestra que el TENS es eficaz frente a no tratar", 0, "No había grupo sin tratamiento: un cambio antes-después no prueba eficacia.")] },
+      { type: "choice", check: "Identifica el cegamiento posible y la principal limitación", prompt: "¿Qué tipo de cegamiento SÍ se implementó y cuál es la limitación asociada?",
+        opts: [opt("Se cegó al evaluador; no fue posible cegar a pacientes ni fisioterapeutas", 1, "Correcto: con un resultado autorreportado como el dolor, la falta de cegamiento del paciente puede sesgar el resultado."), opt("Se cegó a pacientes y fisioterapeutas", 0, "En intervenciones físicas como la TM y el TENS es muy difícil cegarlos."), opt("No hubo ningún cegamiento", 0, "La variable respuesta tuvo evaluación ciega.")] },
+      { type: "pedro", art: 0, check: "Aplica la escala PEDro", prompt: "Califica el artículo con la escala PEDro y compara con la calificación oficial." },
+    ] },
+    { id: "g1", icon: "📊", title: "Artículo 1 · Certeza GRADE y tabla SoF", min: 10, art: 0, steps: [
+      { type: "grade", art: 0, check: "Juzga los cinco dominios GRADE", prompt: `Desenlace: <b>${A.outcome}</b> · ${A.comparison}. Juzga cada dominio.` },
+      { type: "choice", check: "Comunica el resultado con lenguaje GRADE", key: "frase_a1", prompt: "¿Cómo redactarías este resultado en la tabla de resumen de hallazgos (SoF)?", opts: A.sof.frase.opts.map(([t, ok]) => opt(t, ok, A.sof.frase.fb)) },
+      { type: "write", key: "j_a1", check: "Justifica la certeza asignada", min: 150, rows: 4, prompt: "Justifica en 3 a 5 líneas por qué la certeza es la que obtuviste: menciona los dominios en los que bajaste y por qué.",
+        tips: [[/sesgo|ceg|ocult/i, "Menciona el riesgo de sesgo."], [/impreci|interval|IC|muestra/i, "Menciona la imprecisión."], [/baja/i, "Indica el nivel de certeza final."]] },
+    ] },
+    { id: "a2", icon: B.icon, title: "Artículo 2 · Lectura crítica (COVID-19)", min: 12, art: 1, steps: [
+      { type: "choice", check: "Identifica el diseño y el objetivo", prompt: "¿Cuál es el diseño y el objetivo principal del estudio?",
+        opts: [opt("ECA de dos brazos para evaluar el efecto de la fisioterapia precoz en el acondicionamiento físico, la oxigenoterapia y la estancia hospitalaria", 1, "Correcto."), opt("Cohorte prospectiva sobre la prevalencia de debilidad adquirida en UCI", 0, "Fue un ECA, no una cohorte."), opt("Estudio cuasiexperimental sin grupo control", 0, "Hubo grupo control con tratamiento habitual.")] },
+      { type: "choice", check: "Reconoce la muestra, la intervención y el control", prompt: "¿Qué recibió cada grupo?",
+        opts: [opt("Experimental (64): fisioterapia precoz desde las 48–72 h de ingreso + educación; control (62): tratamiento habitual del centro", 1, "Correcto."), opt("Experimental (50): rehabilitación ambulatoria tras el alta; control (50): nada", 0, "La intervención fue durante la hospitalización."), opt("Ambos grupos recibieron fisioterapia; solo cambió la frecuencia", 0, "El control recibió el tratamiento habitual del centro.")] },
+      { type: "classify", check: "Relaciona cada instrumento con lo que mide", prompt: "Relaciona cada instrumento del estudio con lo que evalúa.", cats: ["Fuerza muscular", "Equilibrio / riesgo de caída", "Disnea", "Estado funcional post-COVID", "Fragilidad"],
+        items: [["MRC-SS", 0, "Medical Research Council Sum Score: fuerza global."], ["Escala de Tinetti", 1, "Equilibrio y marcha; Tinetti < 19 indica riesgo de caída."], ["Escala mMRC", 2, "Disnea (modified Medical Research Council)."], ["PCFS", 3, "Post-COVID-19 Functional Status (0–4)."], ["FRAIL-España", 4, "Fragilidad; ≥ 3 indica fragilidad."]] },
+      { type: "choice", check: "Identifica los momentos de evaluación", prompt: "¿En qué momentos se evaluó a los pacientes?",
+        opts: [opt("Al ingreso, al alta y a los 2 meses del alta", 1, "Correcto."), opt("Solo al alta", 0, "Hubo tres momentos."), opt("Al ingreso, a la semana, al alta y a los 6 meses", 0, "El seguimiento fue a los 2 meses.")] },
+      { type: "choice", check: "Calcula el efecto absoluto", key: "abs_a2", prompt: "Debilidad muscular al alta (MRC-SS ≤ 48): 2,1 % en el grupo experimental vs 14,6 % en el control. ¿Cuál es el efecto absoluto por 1000 pacientes?",
+        opts: [opt("125 menos por 1000 (146 vs 21 por 1000)", 1, "Correcto: 146 − 21 = 125 pacientes menos con debilidad por cada 1000 tratados. Las tablas SoF de GRADE presentan efectos absolutos."), opt("12,5 menos por 1000", 0, "Revisa la conversión: 14,6 % son 146 por 1000."), opt("146 menos por 1000", 0, "Esa es la frecuencia en el control, no la diferencia.")] },
+      { type: "choice", check: "Reconoce una fortaleza metodológica", prompt: "¿Cuál es una fortaleza metodológica del estudio?",
+        opts: [opt("Estar registrado en ClinicalTrials.gov (NCT05032885) y evaluar en tres momentos", 1, "Correcto: el registro reduce el riesgo de informe selectivo de resultados."), opt("Ser doble ciego, lo que elimina todos los sesgos", 0, "No fue doble ciego, y ningún diseño elimina todos los sesgos."), opt("Tener una muestra de más de 1000 pacientes", 0, "Incluyó 126 pacientes.")] },
+      { type: "pedro", art: 1, check: "Aplica la escala PEDro", prompt: "Califica el artículo con la escala PEDro y compara con la calificación oficial." },
+    ] },
+    { id: "g2", icon: "📊", title: "Artículo 2 · Certeza GRADE y tabla SoF", min: 8, art: 1, steps: [
+      { type: "grade", art: 1, check: "Juzga los cinco dominios GRADE", prompt: `Desenlace: <b>${B.outcome}</b> · ${B.comparison}. Juzga cada dominio.` },
+      { type: "choice", check: "Comunica el resultado con lenguaje GRADE", key: "frase_a2", prompt: "¿Cómo redactarías este resultado en la tabla SoF?", opts: B.sof.frase.opts.map(([t, ok]) => opt(t, ok, B.sof.frase.fb)) },
+      { type: "write", key: "j_a2", check: "Justifica la certeza asignada", min: 150, rows: 4, prompt: "Justifica la certeza obtenida. ¿Por qué un efecto absoluto tan grande no basta para tener certeza alta?",
+        tips: [[/sesgo|ceg|intenci/i, "Menciona el riesgo de sesgo."], [/impreci|evento|muestra/i, "Menciona la imprecisión."], [/baja/i, "Indica el nivel de certeza final."]] },
+    ] },
+    { id: "etd", icon: "⚖️", title: "De la evidencia a la recomendación (EtD)", min: 8, steps: [
+      { type: "multi", check: "Identifica los criterios del marco EtD", key: "etd_crit", prompt: "¿Qué criterios considera el marco Evidence to Decision (EtD) para formular una recomendación?",
+        items: [["Balance entre beneficios y daños", 1], ["Certeza de la evidencia", 1], ["Valores y preferencias de los pacientes", 1], ["Recursos y costos", 1], ["Equidad, aceptabilidad y factibilidad", 1], ["Número de citas del artículo", 0], ["Opinión del autor más reconocido", 0]],
+        okfb: "Correcto: la certeza es solo uno de los criterios del EtD." },
+      { type: "choice", check: "Formula la recomendación para la fisioterapia precoz", key: "rec_a2", prompt: "Panel de tu hospital: beneficios importantes, daños mínimos, certeza baja, costo moderado y factible. ¿Qué recomendación formulas sobre la fisioterapia precoz en pacientes hospitalizados por COVID-19?",
+        opts: [opt("Recomendación condicional a favor de la fisioterapia precoz", 1, "Correcto: el balance favorece la intervención, pero con certeza baja la recomendación suele ser condicional."), opt("Recomendación fuerte a favor, porque el efecto absoluto es grande", 0, "Con certeza baja, una recomendación fuerte solo se justifica en situaciones excepcionales."), opt("Recomendación en contra, porque la certeza es baja", 0, "Certeza baja no significa que la intervención no funcione.")] },
+      { type: "choice", check: "Formula la recomendación para la cervicalgia", key: "rec_a1", prompt: "Para la cervicalgia mecánica: TM y TENS con efectos similares sobre el dolor (certeza baja). ¿Qué recomendación es más coherente?",
+        opts: [opt("Recomendación condicional: cualquiera de las dos, según preferencias del paciente, disponibilidad y costos", 1, "Correcto: sin diferencia demostrada, los valores, los recursos y la decisión compartida inclinan la balanza."), opt("Recomendación fuerte a favor de la terapia manual", 0, "No hay evidencia de superioridad."), opt("Recomendación fuerte en contra de ambas", 0, "Ambos grupos mejoraron; no hay base para recomendar en contra.")] },
+      { type: "write", key: "reflexion", check: "Reflexiona sobre el uso de GRADE en la práctica", min: 200, rows: 5, prompt: "Reflexión final: ¿cómo cambia tu forma de leer un artículo después de aplicar GRADE? ¿Qué le dirías a un paciente con cervicalgia que te pregunta qué tratamiento es mejor?",
+        tips: [[/certeza|grade/i, "Menciona la certeza o GRADE."], [/pacient|preferenc|decid|junt/i, "Incluye la decisión compartida con el paciente."]] },
+    ] },
+  ];
+}
+const REFS = [
+  "Alonso-Coello, P., Schünemann, H. J., Moberg, J., Brignardello-Petersen, R., Akl, E. A., Davoli, M., Treweek, S., Mustafa, R. A., Rada, G., Rosenbaum, S., Morelli, A., Guyatt, G. H., Oxman, A. D., & GRADE Working Group. (2016). GRADE Evidence to Decision (EtD) frameworks: A systematic and transparent approach to making well informed healthcare choices. 1: Introduction. BMJ, 353, i2016. https://doi.org/10.1136/bmj.i2016",
+  "Guyatt, G. H., Oxman, A. D., Vist, G. E., Kunz, R., Falck-Ytter, Y., Alonso-Coello, P., & Schünemann, H. J. (2008). GRADE: An emerging consensus on rating quality of evidence and strength of recommendations. BMJ, 336(7650), 924–926. https://doi.org/10.1136/bmj.39489.470347.AD",
+  "Maher, C. G., Sherrington, C., Herbert, R. D., Moseley, A. M., & Elkins, M. (2003). Reliability of the PEDro scale for rating quality of randomized controlled trials. Physical Therapy, 83(8), 713–721. https://doi.org/10.1093/ptj/83.8.713",
+];
+
+// ═════════ GRADELab · motor
+const CONFIG = {
+  curso: "Fisioterapia Basada en Evidencia",
+  sesion: "Práctica guiada: certeza de la evidencia y recomendaciones con GRADE",
+  institucion: "Universidad Continental",
+  docentes: "Mg. Sergio Bravo Cucci · Mg. Noelia López Guevara",
+  plataforma: "https://gradeapp-24fxcc7v.manus.space/modulos",
+  videoFile: "",
+  minutos: 60,
+};
+const KEY = "gradelab_v1";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const strip = (h) => String(h).replace(/<[^>]+>/g, "");
+const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function hashStr(s) { let h = 2166136261 >>> 0; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffle(rng, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const fmtT = (ms) => new Date(ms).toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+const fmtDur = (ms) => `${Math.floor(ms / 60000)} min ${String(Math.floor(ms % 60000 / 1000)).padStart(2, "0")} s`;
+let S = null, ST = null;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+function log(m) { if (S) { S.log.push({ t: Date.now(), m }); save(); } }
+function stages() {
+  if (ST) return ST;
+  ST = buildStations();
+  const r2 = mulberry32((S.seed ^ 0x9e3779b9) >>> 0);
+  ST.forEach((st) => st.steps.forEach((s) => { if (s.opts) s.opts = shuffle(r2, s.opts); if (s.items) s.items = shuffle(r2, s.items); }));
+  return ST;
+}
+const isDone = (i) => !!(S.res[i] && S.res[i].end);
+function score(r) { if (!r) return { n: 0, first: 0, err: 0 }; const n = r.steps.length; return { n, first: r.steps.filter((x) => x.ok && !x.err).length, err: r.steps.reduce((a, x) => a + x.err, 0) }; }
+function tick() {
+  if (!S || !S.start) return;
+  const el = (S.end || Date.now()) - S.start, left = CONFIG.minutos * 60000 - el, c = $("#clock");
+  const m = Math.floor(Math.abs(left) / 60000), s = Math.floor(Math.abs(left) / 1000) % 60;
+  c.textContent = `${left < 0 ? "+" : "⏱ "}${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`; c.classList.toggle("late", left < 10 * 60000);
+}
+setInterval(tick, 1000);
+function header() {
+  $("#who").textContent = S && S.start ? `${S.name} · ${S.code}` : CONFIG.curso;
+  $("#clock").hidden = !(S && S.start); $("#prog").hidden = !(S && S.start);
+  if (S && S.start) { const n = stages().length, d = stages().filter((_, i) => isDone(i)).length; $("#prog").firstElementChild.style.width = `${d / n * 100}%`; tick(); }
+}
+function openOv(h) { $("#ovc").innerHTML = h; $("#ov").classList.add("on"); }
+function closeOv() { $("#ov").classList.remove("on"); $("#ovc").innerHTML = ""; }
+$("#ov").addEventListener("click", (e) => { if (e.target.id === "ov") closeOv(); });
+const GUIDE = `<h3>Certeza de la evidencia (por desenlace)</h3><table class="pt"><tr><th>Nivel</th><th>Significado</th><th>Lenguaje</th></tr>
+  <tr><td>Alta ⊕⊕⊕⊕</td><td>Mucha confianza en que el efecto real está cerca del estimado</td><td>«reduce»</td></tr>
+  <tr><td>Moderada ⊕⊕⊕◯</td><td>Confianza moderada; el efecto real probablemente está cerca</td><td>«probablemente reduce»</td></tr>
+  <tr><td>Baja ⊕⊕◯◯</td><td>Confianza limitada; el efecto real puede ser sustancialmente diferente</td><td>«podría reducir»</td></tr>
+  <tr><td>Muy baja ⊕◯◯◯</td><td>Muy poca confianza en el estimado</td><td>«es incierto»</td></tr></table>
+  <p class="small">Los ECA parten en <b>alta</b>; los observacionales en <b>baja</b>. Bajan por: riesgo de sesgo, inconsistencia, evidencia indirecta, imprecisión y sesgo de publicación (−1 serio, −2 muy serio). Pueden subir (observacionales): gran magnitud del efecto, gradiente dosis-respuesta, confusores que reducirían el efecto.</p>
+  <h3>Fuerza de la recomendación</h3><p class="small"><b>Fuerte</b>: casi todos los pacientes informados elegirían la opción. <b>Condicional</b>: la mayoría la elegiría, pero muchos no; requiere decisión compartida. Marco EtD: balance beneficios-daños, certeza, valores y preferencias, recursos, equidad, aceptabilidad y factibilidad.</p>`;
+$("#codeBtn").onclick = () => { openOv(`<div class="code"><div class="row between"><h2 style="margin:0">📖 Guía rápida GRADE</h2><button class="btn ghost" id="cx">Cerrar</button></div>${GUIDE}<p class="small muted">Teoría completa: <a href="${CONFIG.plataforma}" target="_blank" rel="noopener">módulos GRADE en Fisioterapia ↗</a></p></div>`); $("#cx").onclick = closeOv; };
+function artCard(a, full) {
+  return `<div class="art"><b>${a.icon} ${esc(a.short)}</b><br><span class="small">${esc(a.title)}. <i>${esc(a.ref)}</i>.</span><br><span class="small"><a href="https://pmc.ncbi.nlm.nih.gov/articles/${a.pmc}/" target="_blank" rel="noopener">Texto completo (PMC) ↗</a> · <a href="https://doi.org/${a.doi}" target="_blank" rel="noopener">DOI ↗</a></span></div>${full ? `<div class="scene small">${esc(a.resumen)}</div>` : ""}`;
+}
+
+function renderHome() {
+  header(); const saved = load();
+  const vid = CONFIG.videoFile ? `<div class="card" style="background:var(--accent-l)"><h3>🎬 Mensaje del docente</h3><div class="video-box"><video controls playsinline preload="metadata" src="${esc(CONFIG.videoFile)}"></video></div></div>` : "";
+  $("#app").innerHTML = `<div class="grid2" style="align-items:start">
+    <div class="card"><p class="pill">${esc(CONFIG.curso)} · Práctica guiada · ${CONFIG.minutos} min</p>
+      <h1 style="margin-top:10px">GRADE paso a paso: de dos ensayos clínicos a una recomendación</h1>
+      <p class="muted">Repasarás los fundamentos de GRADE, leerás críticamente los dos ensayos de los exámenes 1 y 2, calificarás la certeza de la evidencia por desenlace, construirás la tabla de resumen de hallazgos (SoF) y formularás recomendaciones con el marco EtD. Al final descargarás tu informe en PDF.</p>
+      ${saved && saved.start && !saved.done ? `<div class="feedback info"><span class="ft">Tienes una práctica en curso</span>${esc(saved.name)} · ${esc(saved.code)}<div class="row" style="margin-top:8px"><button class="btn" id="resume">Continuar</button><button class="btn ghost" id="discard">Empezar de nuevo</button></div></div>` : ""}
+      <label class="field" data-f="nm"><span>Nombres y apellidos</span><input id="nm" autocomplete="name"><p class="err"></p></label>
+      <label class="field" data-f="cd"><span>Código de estudiante</span><input id="cd"><p class="err"></p></label>
+      <button class="btn big" id="go">Comenzar →</button></div>
+    <div style="display:flex;flex-direction:column;gap:16px">${vid}
+      <div class="card"><h3>Artículos de trabajo</h3>${ART.map((a) => artCard(a)).join("")}<p class="small muted" style="margin-bottom:0">Ambos tienen texto completo gratuito. Ten una pestaña libre para leerlos.</p></div>
+      <div class="card"><h3>Estaciones</h3><ol class="small" style="padding-left:18px;margin:0">${buildStations().map((s) => `<li>${esc(s.title)} · ${s.min} min</li>`).join("")}</ol></div></div></div>`;
+  const err = (f, m) => { const w = $(`[data-f="${f}"]`); w.classList.add("invalid"); w.querySelector(".err").textContent = m; w.querySelector("input").focus(); };
+  $("#go").onclick = () => {
+    $$(".invalid").forEach((w) => w.classList.remove("invalid"));
+    const name = $("#nm").value.trim().replace(/\s+/g, " "), code = $("#cd").value.trim();
+    if (name.split(" ").length < 2) return err("nm", "Escribe tus nombres y apellidos.");
+    if (code.length < 3) return err("cd", "Escribe tu código de estudiante.");
+    S = { name, code, seed: hashStr(norm(name) + "|" + norm(code)), start: Date.now(), end: null, cur: 0, step: 0, res: {}, data: {}, done: false, log: [] };
+    ST = null; log("Inicio de la práctica"); renderMap();
+  };
+  if ($("#resume")) $("#resume").onclick = () => { S = saved; ST = null; log("Reanuda la práctica"); renderMap(); };
+  if ($("#discard")) $("#discard").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) { } renderHome(); };
+}
+function renderMap() {
+  header(); window.scrollTo(0, 0);
+  const sts = stages(), next = sts.findIndex((_, i) => !isDone(i));
+  $("#app").innerHTML = `<div class="card"><div class="row between"><div><h1>Tu recorrido GRADE</h1><p class="muted" style="margin:0">${esc(S.name)} · ${esc(S.code)}</p></div>
+    ${next >= 0 ? `<button class="btn big" id="go">${S.res[next] ? "Continuar" : "Iniciar"}: estación ${next + 1} →</button>` : `<button class="btn big" id="go">Ver y descargar mi informe →</button>`}</div>
+    <div class="stations">${sts.map((st, i) => { const d = isDone(i), sc = score(S.res[i]); return `<div class="st ${d ? "done" : i === next ? "next" : ""}"><div class="row between"><span class="ic">${st.icon}</span><span class="small muted">Estación ${i + 1} · ≈ ${st.min} min</span></div><b>${esc(st.title)}</b><div style="margin-top:auto">${d ? `<span class="pill ok">✓ ${sc.first}/${sc.n} al primer intento</span>` : S.res[i] ? `<span class="pill warn">En curso</span>` : ""}</div></div>`; }).join("")}</div></div>`;
+  $("#go").onclick = () => { if (next >= 0) { S.cur = next; if (!S.res[next]) S.step = 0; save(); renderStage(); } else { if (!S.end) { S.end = Date.now(); S.done = true; log("Completa la práctica"); save(); } renderFinal(); } };
+}
+function renderStage() {
+  header();
+  const i = S.cur, st = stages()[i];
+  let r = S.res[i]; if (!r) { r = S.res[i] = { start: Date.now(), end: null, steps: [] }; S.step = 0; log(`Inicia: ${st.title}`); }
+  if (S.step >= st.steps.length) return finishStage(i);
+  const k = S.step, step = st.steps[k], rec = r.steps[k] || (r.steps[k] = { check: step.check, err: 0, ok: false, val: "" });
+  const side = st.art != null ? artCard(ART[st.art], true) : `<div class="small">${GUIDE}</div>`;
+  $("#app").innerHTML = `<div class="layout"><aside class="card case"><div class="row between"><span class="pill">Estación ${i + 1}</span><button class="btn ghost" id="back" style="padding:6px 10px;font-size:13px">← Mapa</button></div>
+      <h3 style="margin-top:10px">${st.icon} ${esc(st.title)}</h3>${side}
+      <ul class="checklist">${st.steps.map((s, j) => { const x = r.steps[j]; return `<li class="${j === k ? "cur" : x && x.ok ? (x.err ? "rt" : "ok") : ""}"><span class="m">${x && x.ok ? (x.err ? "↺" : "✓") : j === k ? "▸" : "○"}</span><span>${esc(s.check)}</span></li>`; }).join("")}</ul></aside>
+    <section class="card"><div class="row between"><span class="pill">Paso ${k + 1} de ${st.steps.length}</span><span class="small muted">${esc(step.check)}</span></div><div class="bar"><i style="width:${k / st.steps.length * 100}%"></i></div>
+      <div class="prompt">${step.prompt}</div><div id="area"></div><div class="feedback" id="fb"></div><div class="next-row"><button class="btn big" id="next" hidden>Continuar →</button></div></section></div>`;
+  $("#back").onclick = renderMap;
+  const fb = (cls, t, m) => { const f = $("#fb"); f.className = "feedback " + cls; f.innerHTML = `<span class="ft">${t}</span>${m}`; };
+  const api = {
+    ok(m, val) { rec.ok = true; if (val != null) rec.val = val; if (step.key && val != null) S.data[step.key] = val; save(); log(`${rec.err ? "↺" : "✓"} ${step.check}`); fb("ok", rec.err ? "Logrado tras la retroalimentación" : "¡Bien!", m); $("#next").hidden = false; $("#next").focus({ preventScroll: true }); },
+    bad(m) { rec.err++; save(); log(`✗ ${step.check}: ${strip(m).slice(0, 110)}`); fb("bad", "Revisa", m); },
+    info(m) { fb("info", "Sugerencias", m); }, rec,
+  };
+  $("#next").onclick = () => { S.step++; save(); renderStage(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  if (rec.ok) { $("#area").innerHTML = `<p class="muted">Paso completado.${rec.val && typeof rec.val === "string" ? `<br><span class="small">${esc(rec.val).slice(0, 400)}</span>` : ""}</p>`; $("#next").hidden = false; }
+  else TYPES[step.type](step, $("#area"), api, rec);
+}
+function finishStage(i) {
+  const r = S.res[i]; if (!r.end) { r.end = Date.now(); const s = score(r); log(`Termina: ${stages()[i].title} · ${s.first}/${s.n}`); }
+  save(); const s = score(r), last = stages().every((_, j) => isDone(j));
+  openOv(`<div style="text-align:center"><div style="font-size:46px">${last ? "🎓" : "✅"}</div><h2>${esc(stages()[i].title)}</h2><p><span class="pill ok">${s.first} de ${s.n} logros al primer intento</span></p><button class="btn big" id="ovok">${last ? "Ver mi informe →" : "Continuar →"}</button></div>`);
+  $("#ovok").onclick = () => { closeOv(); renderMap(); };
+}
+const TYPES = {
+  choice(s, area, api) {
+    area.innerHTML = `<div class="opts">${s.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join("")}</div>`;
+    $$(".opt", area).forEach((b) => (b.onclick = () => { const o = s.opts[+b.dataset.i]; if (o.ok) { b.classList.add("right"); $$(".opt", area).forEach((x) => (x.disabled = true)); api.ok(esc(o.fb), o.t); } else { b.classList.add("wrong"); b.disabled = true; api.bad(esc(o.fb)); } }));
+  },
+  multi(s, area, api) {
+    const sel = new Set();
+    area.innerHTML = `<p class="small muted" style="margin-top:0">Selecciona todas las que correspondan y verifica.</p><div class="opts">${s.items.map(([t], i) => `<button class="opt" data-i="${i}">☐ ${esc(t)}</button>`).join("")}</div><div class="row" style="margin-top:12px"><button class="btn" id="mv">Verificar</button></div>`;
+    $$(".opt", area).forEach((b) => (b.onclick = () => { const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); const on = sel.has(i); b.classList.toggle("sel", on); b.classList.remove("wrong", "right"); b.textContent = `${on ? "☑" : "☐"} ${s.items[i][0]}`; }));
+    $("#mv").onclick = () => {
+      const miss = s.items.filter((it, i) => it[1] && !sel.has(i)).length, extra = s.items.filter((it, i) => !it[1] && sel.has(i));
+      $$(".opt", area).forEach((b) => { const i = +b.dataset.i; if (sel.has(i)) b.classList.add(s.items[i][1] ? "right" : "wrong"); });
+      if (!miss && !extra.length) { $$(".opt", area).forEach((b) => (b.disabled = true)); $("#mv").disabled = true; api.ok(esc(s.okfb), s.items.filter((x) => x[1]).map((x) => x[0]).join("; ")); }
+      else api.bad(`${miss ? `Te falta seleccionar ${miss} criterio(s). ` : ""}${extra.length ? `No corresponde: <b>${extra.map((x) => esc(x[0])).join("</b>, <b>")}</b>.` : ""}`);
+    };
+  },
+  classify(s, area, api) {
+    let done = 0; const out = {};
+    area.innerHTML = `<div class="cls">${s.items.map(([t], i) => `<div class="item" data-i="${i}"><div>${esc(t)}</div><div class="cats">${s.cats.map((c, k) => `<button data-k="${k}">${esc(c)}</button>`).join("")}</div><div class="why" hidden></div></div>`).join("")}</div>`;
+    $$(".item", area).forEach((it) => $$(".cats button", it).forEach((b) => (b.onclick = () => {
+      const i = +it.dataset.i, k = +b.dataset.k, [t, right, why] = s.items[i];
+      if (it.classList.contains("ok")) return;
+      if (k === right) { b.classList.add("right"); it.classList.add("ok"); $$(".cats button", it).forEach((x) => (x.disabled = true)); const w = $(".why", it); w.hidden = false; w.textContent = "✓ " + why; out[t] = s.cats[k]; done++; if (done === s.items.length) api.ok("Clasificaste todo correctamente.", s.key ? out : `${s.items.length} elementos`); }
+      else { b.classList.add("wrong"); b.disabled = true; api.bad(`«${esc(s.cats[k])}» no corresponde a: «${esc(t.slice(0, 80))}». Inténtalo otra vez.`); }
+    })));
+  },
+  write(s, area, api, rec) {
+    const draft = rec.draft ?? (s.draft ? s.draft() : "");
+    area.innerHTML = `<label class="field"><textarea id="wt" rows="${s.rows || 5}" maxlength="1500" aria-label="Tu respuesta" placeholder="Escribe aquí con tus propias palabras…">${esc(draft)}</textarea></label><div class="counter" id="wc"></div><ul class="tips" id="wtips"></ul><div class="row" style="margin-top:10px"><button class="btn" id="wsave">Guardar</button></div>`;
+    const t = $("#wt"), upd = () => { rec.draft = t.value; save(); $("#wc").textContent = `${t.value.trim().length} / mínimo ${s.min} caracteres`; $("#wtips").innerHTML = s.tips.map(([re, m]) => { const ok = re.test(t.value); return `<li class="${ok ? "ok" : "no"}">${ok ? "✓" : "○"} ${esc(m)}</li>`; }).join(""); };
+    t.addEventListener("input", upd); upd(); let warned = false;
+    $("#wsave").onclick = () => {
+      const v = t.value.trim();
+      if (v.length < s.min) { api.info(`Tienes ${v.length} caracteres; desarrolla un poco más (mínimo ${s.min}).`); t.focus(); return; }
+      const pend = s.tips.filter(([re]) => !re.test(v));
+      if (pend.length && !warned) { warned = true; api.info(`Puedes mejorar:<br>• ${pend.map(([, m]) => esc(m)).join("<br>• ")}<br><br>Si ya lo consideraste, pulsa «Guardar» otra vez.`); return; }
+      t.readOnly = true; $("#wsave").disabled = true; api.ok("Guardado en tu informe.", v);
+    };
+  }
+};
+async function saveFile(name, blob) {
+  if (window.claude && typeof window.claude.use === "function") {
+    try { const d = await Promise.race([window.claude.use("downloads"), new Promise((r) => setTimeout(() => r(null), 6000))]); if (d) { await d.save({ filename: name, data: blob }); return "saved"; } } catch (e) { if (e && e.code === "declined") return "declined"; }
+  }
+  const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); return "fallback";
+}
+const pdfEnc = (v) => { const w = { "€": 128, "‚": 130, "„": 132, "…": 133, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150, "—": 151 }; return Array.from(String(v).normalize("NFC").replace(/[✓☑]/g, "OK").replace(/[✗☐]/g, "-").replace(/↺/g, "(R)").replace(/[→↗]/g, "->").replace(/≥/g, ">=").replace(/≤/g, "<=").replace(/−/g, "-").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu, ""), (ch) => { const p = ch.codePointAt(0); return (w[ch] ?? (p <= 255 ? p : 63)).toString(16).padStart(2, "0"); }).join(""); };
+function wrap(v, width, size, bold) {
+  const k = size / 10 * (bold ? 1.06 : 1), gl = (ch) => { const b = ch.normalize("NFD")[0] || ""; if (/[ilIjtf.,:;!'|()\[\]]/.test(b)) return 3.2 * k; if (/[mwMW@%&]/.test(b)) return 8.8 * k; if (/[A-Z]/.test(b)) return 6.9 * k; if (b === " ") return 2.8 * k; return 5.6 * k; };
+  const wOf = (s) => Array.from(s).reduce((t, ch) => t + gl(ch), 0);
+  return String(v ?? "").split(/\r?\n/).flatMap((p) => { const out = []; let line = ""; for (const word of p.split(/\s+/).filter(Boolean)) { const cand = line ? line + " " + word : word; if (wOf(cand) <= width) { line = cand; continue; } if (line) out.push(line); line = word; while (wOf(line) > width) { let cut = line.length - 1; while (cut > 1 && wOf(line.slice(0, cut)) > width) cut--; out.push(line.slice(0, cut)); line = line.slice(cut); } } out.push(line); return out; });
+}
+TYPES.pedro = function (s, area, api) {
+  const a = ART[s.art], mine = Array(11).fill(null);
+  area.innerHTML = `<table class="pt"><thead><tr><th>Criterio</th><th>Tu valoración</th><th class="offh" hidden>PEDro oficial</th></tr></thead><tbody>${PEDRO_ITEMS.map(([t, d], i) => `<tr data-i="${i}"><td><b>${i ? i + "." : "E."} ${esc(t)}</b>${d ? `<div class="small muted">${esc(d)}</div>` : ""}</td><td><div class="yn"><button data-v="1">Sí</button><button data-v="0">No</button></div></td><td class="off" hidden></td></tr>`).join("")}</tbody></table>
+    <p><b>Tu puntaje: <span id="tot">—</span>/10</b></p><button class="btn" id="pv">Comparar con la calificación oficial</button>`;
+  const tot = () => { $("#tot").textContent = mine.slice(1).every((x) => x !== null) ? mine.slice(1).reduce((t, x) => t + x, 0) : "—"; };
+  $$("tbody tr", area).forEach((tr) => $$(".yn button", tr).forEach((b) => (b.onclick = () => { if ($("#pv").disabled) return; mine[+tr.dataset.i] = +b.dataset.v; $$(".yn button", tr).forEach((x) => x.classList.toggle("on", x === b)); tot(); })));
+  $("#pv").onclick = () => {
+    if (mine.includes(null)) { api.info("Califica los 11 criterios antes de comparar."); return; }
+    $("#pv").disabled = true; $(".offh", area).hidden = false; let agree = 0;
+    $$("tbody tr", area).forEach((tr) => { const i = +tr.dataset.i, ok = mine[i] === a.pedro[i]; if (ok) agree++; tr.classList.add(ok ? "agree" : "dis"); const o = $(".off", tr); o.hidden = false; o.textContent = a.pedro[i] ? "Sí" : "No"; });
+    const my = mine.slice(1).reduce((t, x) => t + x, 0);
+    S.data["pedro_" + a.id] = { mine, agree }; if (agree < 9) api.rec.err++;
+    api.ok(`Tu puntaje: <b>${my}/10</b> · PEDro oficial (confirmado): <b>${a.score}/10</b>. Coincidiste en <b>${agree} de 11</b> criterios. Los ítems no cumplidos alimentarán tu juicio de <b>riesgo de sesgo</b> en GRADE.`, `${my}/10 (oficial ${a.score}/10)`);
+  };
+};
+TYPES.grade = function (s, area, api) {
+  const a = ART[s.art], g = a.grade;
+  area.innerHTML = `<p class="small muted" style="margin-top:0">Punto de partida: <b>ECA → certeza ${LEVELS[g.start]}</b>. Elige tu juicio en cada dominio.</p>
+    <table class="pt gt"><thead><tr><th>Dominio</th><th>Tu juicio</th></tr></thead><tbody>${DOMAINS.map((d, i) => `<tr data-i="${i}"><td><b>${d}</b><div class="small why" hidden></div></td><td><select aria-label="${d}"><option value="">Elige…</option>${JUD.map((j, k) => `<option value="${k}">${j}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>
+    <p>Certeza resultante: <span class="lvl" id="lvl">—</span></p><button class="btn" id="gv">Verificar juicios</button>`;
+  const sels = $$("select", area), calc = () => { const v = sels.map((x) => x.value === "" ? null : +x.value); if (v.includes(null)) return null; return Math.max(0, g.start - v.reduce((t, x) => t + x, 0)); };
+  sels.forEach((x) => x.addEventListener("change", () => { const c = calc(); $("#lvl").textContent = c == null ? "—" : LEVELS[c]; }));
+  $("#gv").onclick = () => {
+    const v = sels.map((x) => x.value === "" ? null : +x.value); if (v.includes(null)) { api.info("Elige un juicio en los cinco dominios."); return; }
+    const bad = []; $$("tbody tr", area).forEach((tr, i) => { const ok = v[i] === g.keys[i]; tr.classList.toggle("agree", ok); tr.classList.toggle("dis", !ok); if (!ok) bad.push(i); const w = $(".why", tr); w.hidden = ok; w.textContent = ok ? "" : "Revisa este dominio a la luz de la lectura crítica y del IC."; });
+    if (bad.length) { api.bad(`Revisa: <b>${bad.map((i) => DOMAINS[i]).join(", ")}</b>. Pistas: usa tu calificación PEDro para el riesgo de sesgo y el tamaño de la muestra y el IC para la imprecisión.`); return; }
+    sels.forEach((x) => (x.disabled = true)); $("#gv").disabled = true;
+    $$("tbody tr", area).forEach((tr, i) => { const w = $(".why", tr); w.hidden = false; w.textContent = "✓ " + g.why[i]; });
+    const c = calc(); S.data["grade_" + a.id] = { v, level: c }; save();
+    api.ok(`Certeza final para «${esc(a.outcome)}»: <b>${LEVELS[c]}</b> (partió en alta y bajó ${g.start - c} niveles).`, LEVELS[c]);
+  };
+};
+
+// ═════ resultado y PDF
+function summary() {
+  const sts = stages(), n = sts.reduce((t, _, i) => t + score(S.res[i]).n, 0), f = sts.reduce((t, _, i) => t + score(S.res[i]).first, 0);
+  const pay = JSON.stringify({ n: norm(S.name), c: S.code, s: S.start, e: S.end, d: JSON.stringify(S.data).length });
+  const h = hashStr(pay).toString(16).toUpperCase().padStart(8, "0"), h2 = hashStr(pay + "#G").toString(16).toUpperCase().padStart(8, "0");
+  return { n, f, pct: n ? Math.round(f / n * 100) : 0, code: `GRD-${h.slice(0, 4)}-${h.slice(4)}-${h2.slice(0, 4)}`, dur: fmtDur((S.end || Date.now()) - S.start) };
+}
+function renderFinal() {
+  header(); window.scrollTo(0, 0); const sm = summary();
+  $("#app").innerHTML = `<div class="card" style="max-width:860px;margin:0 auto;text-align:center"><div style="font-size:50px">🎓</div><h1>¡Informe GRADE completo!</h1><p class="muted">${esc(S.name)} · ${esc(S.code)}</p>
+    <p><span class="pill ok">${sm.f} de ${sm.n} logros al primer intento (${sm.pct} %)</span> <span class="pill">Tiempo: ${sm.dur}</span></p>
+    <table class="sum" style="text-align:left"><thead><tr><th>Estación</th><th>Primer intento</th><th>Retroalimentaciones</th></tr></thead><tbody>${stages().map((st, i) => { const x = score(S.res[i]); return `<tr><td>${st.icon} ${esc(st.title)}</td><td>${x.first}/${x.n}</td><td>${x.err}</td></tr>`; }).join("")}</tbody></table>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn big" id="pdf">⬇ Descargar mi informe en PDF</button></div>
+    <p class="small muted">Código de verificación: <b>${sm.code}</b>. Sube el PDF a la tarea del aula virtual sin cambiarle el nombre.</p><div class="feedback" id="fb" style="text-align:left"></div></div>`;
+  $("#pdf").onclick = async () => {
+    const fn = `Informe_GRADE_${norm(S.name).replace(/[^a-z0-9]+/g, "_")}_${S.code.replace(/[^\w-]/g, "")}.pdf`;
+    const r = await saveFile(fn, makePDF(sm)), f = $("#fb");
+    f.className = "feedback " + (r === "declined" ? "info" : "ok"); f.innerHTML = r === "declined" ? `<span class="ft">Descarga cancelada</span>Vuelve a intentarlo.` : `<span class="ft">PDF generado</span>${esc(fn)}`; log("Descarga el informe PDF");
+  };
+}
+function makePDF(sm) {
+  const pages = []; let ct, y; const d = S.data, X = 48, W = 499;
+  const T = (v, x, yy, size = 10.5, bold = false, col = "0.1 0.12 0.18") => ct.push(`${col} rg BT /F${bold ? 2 : 1} ${size} Tf 1 0 0 1 ${x} ${yy} Tm <${pdfEnc(v)}> Tj ET\n`);
+  const R = (x, yy, w, h, col) => ct.push(`${col} rg ${x} ${yy} ${w} ${h} re f\n`);
+  const L = (x1, y1, x2, y2, col = "0.18 0.36 0.72", w = 0.8) => ct.push(`${col} RG ${w} w ${x1} ${y1} m ${x2} ${y2} l S\n`);
+  const page = () => { ct = []; pages.push(ct); y = 790; };
+  const need = (h) => { if (y - h < 64) page(); };
+  const P = (t, o = {}) => { const size = o.size || 10.5, ind = o.ind || 0, lh = size * 1.42; for (const ln of wrap(t, W - ind, size, o.bold)) { need(lh); T(ln, X + ind, y, size, o.bold, o.col); y -= lh; } y -= o.gap ?? 4; };
+  const H = (t, lvl = 1) => { need(44); y -= lvl === 1 ? 8 : 3; T(t, X, y, lvl === 1 ? 13.5 : 11, true, "0.12 0.18 0.36"); y -= lvl === 1 ? 7 : 4; if (lvl === 1) L(X, y, X + W, y); y -= lvl === 1 ? 14 : 11; };
+  const TB = (cols, head, rows, size = 9) => {
+    const lh = size * 1.35, draw = (cells, bold) => { const wr = cells.map((t, i) => wrap(t, cols[i] - 6, size, bold)); const h = Math.max(...wr.map((x) => x.length)) * lh + 5; need(h + 2); let x = X; wr.forEach((ls, i) => { ls.forEach((ln, j) => T(ln, x + 2, y - size - j * lh, size, bold)); x += cols[i]; }); y -= h; };
+    need(lh * 3); L(X, y, X + W, y, "0.1 0.12 0.18", 1); y -= 2; draw(head, true); L(X, y, X + W, y, "0.1 0.12 0.18", 0.6); y -= 2; rows.forEach((r) => draw(r, false)); L(X, y, X + W, y, "0.1 0.12 0.18", 1); y -= 12;
+  };
+  const lv = (x) => (x == null ? "—" : LEVELS[x].replace(/[⊕◯]/g, "").trim());
+  page();
+  R(0, 752, 595, 90, "0.122 0.184 0.361");
+  T(CONFIG.institucion.toUpperCase(), X, 812, 10.5, true, "1 1 1"); T(`${CONFIG.curso} · ${CONFIG.sesion}`, X, 795, 9.5, false, "0.88 0.91 0.98");
+  T("Informe de evaluación de la certeza de la evidencia con GRADE", X, 770, 14, true, "1 1 1");
+  y = 728;
+  [["Estudiante", S.name], ["Código", S.code], ["Docentes", CONFIG.docentes], ["Fecha y tiempo", `${new Date(S.end || Date.now()).toLocaleDateString("es-PE")} · ${sm.dur}`], ["Logros", `${sm.f} de ${sm.n} al primer intento (${sm.pct} %)`], ["Verificación", sm.code]].forEach(([k, v]) => { T(k, X, y, 9.5, true); T(v, X + 95, y, 9.5); y -= 15; });
+  y -= 6;
+  H("1. Fundamentos: certeza frente a fuerza de la recomendación"); P(d.r_fund || "");
+  ART.forEach((a, n) => {
+    H(`${n + 2}. Artículo ${n + 1}: ${a.tema}`);
+    P(a.apa, { size: 9.5 });
+    P(a.resumen, { size: 9.5, col: "0.36 0.38 0.45" });
+    const pe = d["pedro_" + a.id];
+    if (pe) { H("Lectura crítica: escala PEDro", 2); TB([300, 100, 99], ["Criterio", "Mi valoración", "PEDro oficial"], PEDRO_ITEMS.map(([t], i) => [`${i ? i + ". " : "E. "}${t}`, pe.mine[i] ? "Sí" : "No", a.pedro[i] ? "Sí" : "No"]).concat([["Total (ítems 1–10)", `${pe.mine.slice(1).reduce((t, x) => t + x, 0)}/10`, `${a.score}/10`]]), 8.5); }
+    const g = d["grade_" + a.id];
+    H(`Perfil de evidencia GRADE · ${a.outcome}`, 2);
+    if (g) TB([110, 80, 309], ["Dominio", "Juicio", "Justificación"], DOMAINS.map((dm, i) => [dm, JUD[g.v[i]], a.grade.why[i]]), 8.5);
+    H("Tabla de resumen de hallazgos (SoF)", 2);
+    TB([120, 75, 130, 70, 104], ["Desenlace", "Participantes (estudios)", "Efecto", "Certeza", "Interpretación"], [[a.outcome, a.sof.participantes, a.sof.efecto, lv(g && g.level), d["frase_" + a.id] || ""]], 8.5);
+    H("Justificación del estudiante", 2); P(d["j_" + a.id] || "");
+  });
+  H("4. De la evidencia a la recomendación (marco EtD)");
+  P(`Criterios EtD considerados: ${d.etd_crit || ""}.`, { size: 10 });
+  TB([170, 329], ["Pregunta", "Recomendación"], [["Fisioterapia precoz en pacientes hospitalizados por COVID-19", d.rec_a2 || ""], ["Terapia manual o TENS en cervicalgia mecánica", d.rec_a1 || ""]], 9);
+  H("5. Reflexión final"); P(d.reflexion || "");
+  H("Referencias"); [...ART.map((a) => a.apa), ...REFS].sort((p, q) => p.localeCompare(q, "es")).forEach((r) => P(r, { size: 9.5 }));
+  H("Anexo. Registro de la práctica");
+  stages().forEach((st, i) => { const r = S.res[i]; P(st.title, { bold: true, size: 9.5, gap: 1 }); st.steps.forEach((sp, j) => { const x = r && r.steps[j]; P(`${x && x.ok ? (x.err ? "(R)" : "OK") : "-"}  ${sp.check}${x && x.ok && x.err ? ` · ${x.err} retroalimentación(es)` : ""}`, { size: 8.5, ind: 8, gap: 0 }); }); y -= 3; });
+  P("Bitácora", { bold: true, size: 9.5, gap: 1 }); S.log.forEach((l) => P(`${fmtT(l.t)}  ${l.m}`, { size: 8, col: "0.36 0.38 0.45", gap: 0 }));
+  pages.forEach((pg, i) => { ct = pg; T(`${S.name} · ${S.code} · ${sm.code}`, X, 34, 8, false, "0.36 0.38 0.45"); T(`${i + 1}/${pages.length}`, 530, 34, 8, true); });
+  const objs = ["<< /Type /Catalog /Pages 2 0 R >>", `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${5 + i * 2} 0 R`).join(" ")}] >>`, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>", "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"];
+  pages.forEach((pg, i) => { const s = pg.join(""); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`); objs.push(`<< /Length ${s.length} >>\nstream\n${s}endstream`); });
+  let pdf = "%PDF-1.4\n"; const off = [];
+  objs.forEach((o, i) => { off.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xr = pdf.length; pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`;
+  return new Blob([pdf], { type: "application/pdf" });
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeOv(); });
+(function () { const s = load(); if (s && s.done) { S = s; ST = null; renderFinal(); } else renderHome(); })();
+
+</script>
+</body>
+</html>
